@@ -1,0 +1,7 @@
+controller:
+  scene:
+    enabled: False
+
+    collision_link_names:
+      static_obstacles:
+        - "ground"

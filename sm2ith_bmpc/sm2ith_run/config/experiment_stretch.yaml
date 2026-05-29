@@ -1,0 +1,28 @@
+controller:
+  # flag for experiment
+  is_experiment: True
+  project_folder_path: "" # modified by the script
+  # self_collision_avoidance_enabled: True
+  self_collision_avoidance_enabled: False 
+  sdf_collision_avoidance_enabled: False
+
+simulation:
+  duration: 50
+
+include:
+  - package: "sm2ith_run"
+    path: "config/robot/stretch.yaml"
+  - package: "sm2ith_run"
+    path: "config/controller/MPC_exp_sequential.yaml"
+  - package: "sm2ith_run"
+    path: "config/sim/simulation.yaml"
+  - package: "sm2ith_run"
+    path: "config/scene/empty.yaml"
+  - package: "sm2ith_run"
+    path: "config/map/SDF3D.yaml"
+
+logging:
+  # log_dir: "/home/francesco/dorazio_ws/htmpc_stretch/sim_logs"
+  log_dir: "results"
+  save_variables: True
+  log_level: 20 # 0 - not set, 10 - debug, 20 - info

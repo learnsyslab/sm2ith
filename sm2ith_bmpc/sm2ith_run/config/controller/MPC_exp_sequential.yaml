@@ -1,0 +1,229 @@
+controller:
+  # MPC params
+  dt: 0.1
+  prediction_horizon: 1.5
+
+  ctrl_rate: 7 #hz
+  cmd_pub_rate: 20 # hz
+
+  verbose: False
+  self_collision_avoidance_enabled: False
+  sdf_collision_avoidance_enabled: False
+  static_obstacles_collision_avoidance_enabled: False
+  home: [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+  hierarchy_const_tol:
+    BasePoseSE2: [0.01, 0.01, 0.01]
+    EEPos3: [0.01, 0.01, 0.01]
+    EEPose: [0.01, 0.01, 0.01, 0.01, 0.01, 0.05]
+    EEPoseBaseFrame: [0.01, 0.01, 0.01, 0.01, 0.01, 0.1]
+    BasePos2: [0.01, 0.01]
+  
+  collision_constraint_type: 
+    self: "SignedDistanceConstraint"
+    sdf: "SignedDistanceConstraintCBF"
+    static_obstacles: "SignedDistanceConstraint"
+
+  collision_safety_margin:
+    self: 0.25
+    sdf: 0.25
+    static_obstacles: 0.15
+
+  # soft constraints parameters
+  collision_soft:
+    self:
+      mu: 0.0001
+      zeta: 0.005
+    sdf:
+      mu: 0.0001
+      zeta: 0.005
+    static_obstacles:
+      mu: 0.0001
+      zeta: 0.005
+
+  type: "HTMPC" # {HTMPC, WholeBody}
+
+  # scaling factor for trading off multiple cost functions when using WholeBody controller
+  whole_body_scaling_cost_factor: 0.1
+
+  planner:
+    sot_type: "SoTStatic"
+    tasks:
+      - name: Base To Grasp Position
+        frame_id: vicon/world
+        planner_type: BaseSingleWaypoint
+        initial_pos: [0.0, 0.0] # overwritten
+        target_pos:  [3.0, 1.5] # overwritten
+        cruise_speed: 0.3
+        tracking_err_tol: 0.2
+      - name: "EE Grasping " # EE pos wrt base frame
+        planner_type: "EESimpleGraspPlanner"
+        frame_id: vicon/world
+        target_pos: [0.0, 0.0, 0.0] # overwritten to object_frame_name
+        hold_period: 5
+        tracking_err_tol: 0.11
+        object_frame_name: 'vicon/tum_red_hat/tum_red_hat'
+      - name: Base To Release Position
+        frame_id: vicon/world
+        planner_type: BaseSingleWaypoint
+        initial_pos: [0.0, 0.0] # overwritten
+        target_pos:  [3.0, 1.5]
+        cruise_speed: 0.3
+        tracking_err_tol: 0.2
+      - name: "EE Releasing " # EE pos wrt base frame
+        planner_type: "EESimpleGraspPlanner"
+        frame_id: vicon/world
+        target_pos: [0.0, 0.0, 0.0] # overwritten to object_frame_name
+        hold_period: 2.5
+        tracking_err_tol: 0.12
+        object_frame_name: 'vicon/stretch_box/stretch_box'
+      - name: Base To Initial Position
+        frame_id: vicon/world
+        planner_type: BaseSingleWaypoint
+        initial_pos: [ 0.0, 0.0] # overwritten
+        target_pos:  [2.5, 1.0]
+        cruise_speed: 0.3
+        tracking_err_tol: 0.2
+        repeat_indefinitely: true
+
+  # static constraints params for grasping and releasing tasks
+  static_constraints:
+    enabled: True
+    objects:
+      - name: "grasping position"
+        object_pos: [0.0, 0.0, 0.0] # overwritten in the code
+        cylinder_rad: 0.2
+        robot_radii: [0.2, 0.16, 0.05] # base, l2_arm, wrist
+        gamma_static_cbf: 0.99
+      - name: "releasing position"
+        object_pos: [0.0, 0.0, 0.0] # overwritten in the code
+        cylinder_rad: 0.2
+        robot_radii: [0.28, 0.16, 0.05] # base, l2_arm, wrist
+        gamma_static_cbf: 0.99
+
+
+
+  # weights for each cost function
+  cost_params:
+    scale_secondary_task_cost: 0.01
+    EEPos3:
+      Qk: 5.
+      P: 50.
+      z_scale: 1
+    EEVel3:
+      Qk: 7.5
+      P: 10.
+    BasePos2:
+      Qk: 2.
+      P: 40.
+    BaseVel2:
+      Qk: 0.05
+      P:  0.05
+    Effort:
+      Qq: 0.0
+      
+      Qvb_tan:   0.050
+      Qvb_ang:   1.05
+      Qvh_cam:   1.0
+      Qva_lift:  0.0
+      Qva_horz:  0.0
+      Qvw_yaw:   0.0005
+      Qvw_pitch: 0.005
+      Qvw_roll:  0.005
+      Qva_grip:  0.0
+
+      Qub_tan:   0.05
+      Qub_ang:   0.05
+      Quh_cam:   1.0
+      Qua_lift:  0.005
+      Qua_horz:  0.0005
+      Quw_yaw:   0.0
+      Quw_pitch: 0.0
+      Quw_roll:  0.0005
+      Qua_grip:  0.0005
+    Regularization:
+      eps: 1.0e-06
+    slack:
+      z: 500     # linear term
+      Z: 500000  # quadratic term
+
+
+  sicnav:
+    enabled: True
+    # enabled: False
+
+    slack_enabled: True # whether to use softend collision avoidance constraints
+
+    # agents
+    n_agents: 1
+    agent_model: "orca" # {react, cvmm, orca}
+    pos_limits:
+      lower: [-100, -100]
+      upper: [ 100,  100]
+    vel_limits:
+      lower: [-100, -100]
+      upper: [ 100,  100]
+
+
+    # agent avoidance constraint
+    clearance: 0.25 # d_safe = clearance + agents_radius + coverage_radii[i]
+    agents_radius: 0.25
+    robot_radius_orca: 0.16 # radius for ORCA prediction constraints
+    coverage_names:
+      - "base_link"  # base must be in this list
+    coverage_radii:
+      - 0.28 # link_base radius
+    
+    # additional settings for CBF constraint
+    cbf: 
+      enabled: True    # enable CBF constraints
+      ct_cbf: False
+      gamma_ct_cbf: 1   # gamma for CT-CBF constraint
+      gamma_dt_cbf: 0.2 # gamma for DT-CBF constraint
+
+    # orca parameters
+    # ~~~~~~~~~~~~~~~~~~ TODO: give meaningfull values 
+    perturb_zeta: False #True
+    perturb_orca: False #True
+    v_max_pref: 1.5
+    a_max_pref: 0.2
+    time_coll_hor: 2.0
+    is_orca_robot_pos_base_arm_mid: False # whether to use the midpoint between base and end-effector as robot position
+
+
+
+  # ACADOS solver option
+  acados:
+    name: "MM"
+    cython:
+      enabled: True
+      action: "load" # {load, generate}
+    raise_exception_on_failure: False
+    use_custom_hess: True
+    use_terminal_cost: True
+    ocp_solver_options:
+      qp_solver: "PARTIAL_CONDENSING_HPIPM"  # "PARTIAL_CONDENSING_HPIPM"
+      hessian_approx: "GAUSS_NEWTON" # {GAUSS_NEWTON, EXACT}
+      regularize_method: "PROJECT" # {NO_REGULARIZE, MIRROR, PROJECT, PROJECT_REDUC_HESS, CONVEXIFY}
+      integrator_type: "DISCRETE" # {ERK, IRK, DISCRETE}
+      print_level: 0
+      nlp_solver_type: "SQP"  # {SQP_RTI, SQP}
+      globalization: "MERIT_BACKTRACKING"
+      nlp_solver_tol_comp: 1.0e-03
+      nlp_solver_tol_stat: 1.0e-03
+      nlp_solver_tol_eq: 1.0e-02
+      nlp_solver_tol_ineq: 1.0e-02
+      nlp_solver_max_iter: 10
+      qp_solver_iter_max: 20
+      qp_solver_warm_start: 0 # 1: warm start (reasonable guess), 2: hot warm start (accurate previous solution)
+      orca:
+        nlp_solver_max_iter: 10
+        qp_solver_iter_max: 20
+      store_iterates: False
+    slack_enabled:
+      x: True
+      x_e: True
+      u: False
+      h_0: True
+      h: True
+      h_e: True

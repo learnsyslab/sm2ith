@@ -1,0 +1,58 @@
+<?xml version="1.0" ?>
+<robot name="agent">
+  <material name="red">
+    <color rgba="1.0 0.0 0.0 1.0"/>
+  </material>
+
+
+  <link name="world_link">
+    <inertial>
+      <mass value="0"/>
+      <inertia ixx="0.2125" ixy="-0.005" ixz="0.0225" iyy="0.205" iyz="0.045" izz="0.0125"/>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+    </inertial>
+  </link>
+  <link name="x_prismatic_link">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+    </inertial>
+  </link>
+  <joint name="x_to_world_joint" type="prismatic">
+    <parent link="world_link"/>
+    <child link="x_prismatic_link"/>
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <limit effort="0.0" velocity="1000.0"/>
+  </joint>
+  <joint name="base_to_x_joint" type="prismatic">
+    <parent link="x_prismatic_link"/>
+    <child link="base_link"/>
+    <axis xyz="0 1 0"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <limit effort="0.0" velocity="1000.0"/>
+  </joint>
+  <!-- original urdf -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.087526 -0.001626 0.081009" rpy="0.0 0.0 0.0"/>
+      <mass value="17.384389"/>
+      <inertia ixx="0.160002" ixy="0.006758" ixz="0.004621" iyy="0.138068" iyz="0.002208" izz="0.228992"/>
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <cylinder length="1.75" radius="0.25"/>
+      </geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <cylinder length="1.75" radius="0.25"/>
+      </geometry>
+    </collision>
+  </link>
+
+</robot>

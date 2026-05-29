@@ -1,0 +1,9 @@
+__pycache__
+.vscode
+results
+nlpsol_outputs
+stretch*.urdf
+sm2ith_bmpc/sm2ith_control/src/sm2ith_control/casadi_c/*
+sm2ith_bmpc/sm2ith_control/acados_outputs/*
+sm2ith_bmpc/sm2ith_control/scripts/*.c
+sm2ith_bmpc/sm2ith_run/scripts/*.c

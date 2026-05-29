@@ -1,0 +1,11 @@
+spatialmath-python >= 1.1.9
+holoviews >=1.17.1
+pybullet >= 3.2.5
+numpy < 1.24
+setuptools <= 70
+pyb_utils
+IPython
+liecasadi
+cython
+sympy
+filterpy

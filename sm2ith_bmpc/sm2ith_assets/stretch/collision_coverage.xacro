@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="coverage" xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <!-- Set false to not include <coverage> blocks, which is useful if we just want to visualize in a simulator. -->
+
+  <xacro:property name="material" value="seethrough"/>
+  <!-- parameters -->
+  <xacro:arg name="base_cylinder_length" default="0.32"/>
+  <xacro:arg name="base_cylinder_radius" default="0.28"/>
+  <!-- <xacro:arg name="arm_sphere_radius" default="0.08"/> -->
+  <xacro:arg name="arm_sphere_radius" default="0.2"/>
+  <xacro:arg name="wrist_sphere_radius" default="0.1"/>
+  <xacro:arg name="gripper_sphere_radius" default="0.1"/>
+
+  <!-- sphere coverage -->
+  <xacro:macro name="coverage_link_sphere" params="name radius">
+    <link name="${name}">
+      <visual>
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <sphere radius="${radius}"/>
+        </geometry>
+        <material name="coverage_ball_color">
+          <color rgba="1.0 0.0 0.0 0.25"/>
+        </material>
+      </visual>
+    </link>
+  </xacro:macro>
+  <!-- cylinder coverage -->
+  <xacro:macro name="coverage_link_cylinder" params="name radius length">
+    <link name="${name}">
+      <visual>
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <material name="coverage_cylinder_color">
+          <color rgba="1.0 0.65 0.0 0.25"/>
+        </material>
+      </visual>
+    </link>
+  </xacro:macro>
+
+
+  <!-- Coverage sphere for the base -->
+  <xacro:coverage_link_cylinder name="link_base_coverage" radius="$(arg base_cylinder_radius)" length="$(arg base_cylinder_length)"/>
+  <joint name="joint_base_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="link_base_coverage"/>
+  </joint>
+
+  <!-- Coverage sphere for the arm -->
+  <xacro:coverage_link_sphere name="link_arm_l4_coverage" radius="$(arg arm_sphere_radius)"/>
+  <joint name="joint_arm_l4_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_arm_l4"/>
+    <child link="link_arm_l4_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_arm_l3_coverage" radius="$(arg arm_sphere_radius)"/>
+  <joint name="joint_arm_l3_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_arm_l3"/>
+    <child link="link_arm_l3_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_arm_l2_coverage" radius="$(arg arm_sphere_radius)"/>
+  <joint name="joint_arm_l2_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_arm_l2"/>
+    <child link="link_arm_l2_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_arm_l1_coverage" radius="$(arg arm_sphere_radius)"/>
+  <joint name="joint_arm_l1_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_arm_l1"/>
+    <child link="link_arm_l1_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_arm_l0_coverage" radius="$(arg arm_sphere_radius)"/>
+  <joint name="joint_arm_l0_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_arm_l0"/>
+    <child link="link_arm_l0_coverage"/>
+  </joint>
+
+  <!-- coverage for the wrist -->
+  <xacro:coverage_link_sphere name="link_wrist_yaw_coverage" radius="$(arg wrist_sphere_radius)"/>
+  <joint name="joint_wrist_yaw_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_wrist_yaw"/>
+    <child link="link_wrist_yaw_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_wrist_pitch_coverage" radius="$(arg wrist_sphere_radius)"/>
+  <joint name="joint_wrist_pitch_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_wrist_pitch"/>
+    <child link="link_wrist_pitch_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_wrist_roll_coverage" radius="$(arg wrist_sphere_radius)"/>
+  <joint name="joint_wrist_roll_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="link_wrist_roll"/>
+    <child link="link_wrist_roll_coverage"/>
+  </joint>
+
+  <!-- coverage for the gripper -->
+  <xacro:coverage_link_sphere name="link_gripper_finger_left_coverage" radius="$(arg gripper_sphere_radius)"/>
+  <joint name="joint_gripper_finger_left_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="0.1 0 0"/>
+    <parent link="link_gripper_finger_left"/>
+    <child link="link_gripper_finger_left_coverage"/>
+  </joint>
+
+  <xacro:coverage_link_sphere name="link_gripper_finger_right_coverage" radius="$(arg gripper_sphere_radius)"/>
+  <joint name="joint_gripper_finger_right_coverage" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.1 0 0"/>
+    <parent link="link_gripper_finger_right"/>
+    <child link="link_gripper_finger_right_coverage"/>
+  </joint>
+
+</robot>

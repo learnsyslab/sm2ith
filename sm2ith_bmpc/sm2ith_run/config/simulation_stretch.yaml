@@ -1,0 +1,24 @@
+controller:
+  # flag for simulation
+  is_simulation: True
+  project_folder_path: "" # modified by the script
+  # self_collision_avoidance_enabled: True
+  self_collision_avoidance_enabled: False 
+  sdf_collision_avoidance_enabled: False
+  # draw the agent trajectory in the simulator 
+  draw_agent_trajectory: False
+
+include:
+  - package: "sm2ith_run"
+    path: "config/robot/stretch.yaml"
+  - package: "sm2ith_run"
+    path: "config/controller/MPC_sim.yaml"
+  - package: "sm2ith_run"
+    path: "config/sim/simulation.yaml"
+  - package: "sm2ith_run"
+    path: "config/scene/empty.yaml"
+
+logging:
+  log_dir: "results"
+  save_variables: True
+  log_level: 4 # 0 - not set, 10 - debug, 20 - info

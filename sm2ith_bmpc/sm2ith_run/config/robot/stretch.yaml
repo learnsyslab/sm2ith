@@ -1,0 +1,160 @@
+simulation:
+  robot:
+    home: [0.0, 0.0, 0.0, 0.0, 0.0, 0.7, 0.08, 0.08, 0.08, 0.08, 0.0, 0.0, 0.0, 0.1, 0.1] # home with half extended arm
+
+    dims:
+      q: 15 # generalized position
+      v: 14 # generalized velocity
+      x: 29 # state
+      u: 14 # input
+    noise:
+      measurement:
+        q_std_dev: 0
+        v_std_dev: 0
+      process:
+        v_std_dev: 0
+    joint_names:
+      - "x_to_world_joint"
+      - "y_to_x_joint"
+      - "base_to_y_joint"
+      - "joint_head_pan"
+      - "joint_head_tilt"
+      - "joint_lift"
+      - "joint_arm_l3"
+      - "joint_arm_l2"
+      - "joint_arm_l1"
+      - "joint_arm_l0"
+      - "joint_wrist_yaw"
+      - "joint_wrist_pitch"
+      - "joint_wrist_roll"
+      - "joint_gripper_finger_left"
+      - "joint_gripper_finger_right"
+    tool_joint_name: "joint_grasp_center"
+    base_joint_name: "base_to_y_joint"
+    link_names:
+    - "base_link"
+    - "link_head_pan"
+    - "link_head_tilt"
+    - "link_lift"
+    - "link_arm_l3"
+    - "link_arm_l2"
+    - "link_arm_l1"
+    - "link_arm_l0"
+    - "link_wrist_yaw"
+    - "link_wrist_pitch"
+    - "link_wrist_roll"
+    - "link_grasp_center"
+    - "link_gripper_finger_left"
+    - "link_gripper_finger_right"
+    tool_link_name: "link_grasp_center"
+    base_link_name: "base_link"
+    urdf:
+      package: "sm2ith_assets"
+      path: "stretch/stretch.xacro"
+      includes:
+        - "$(find sm2ith_assets)/thing/xacro/arm_coverage.urdf.xacro"
+    
+    base_type: nonholonomic
+    # radius for orca in simulation
+    radius: 0.28
+
+
+controller:
+  # robot parameters
+  robot:
+    localization: "vicon"
+    base_type: "nonholonomic"
+    # robot dynamic model for acados integration
+    model_type: "discrete" # {continuous, discrete}
+    
+    time_discretization_dt: 0.1
+    dims:
+      q: 15 # generalized position
+      v: 14 # generalized velocity
+      x: 29 # state
+      u: 14 # input
+
+    # whether to use trajectory tracking or path tracking
+    is_trajectory_tracking: False
+
+    limits:
+      input_rate:
+        lower: [-10, -10, -80, -80, -80, -80, -80, -80, -80, -80, -80, -80, -80, -80]
+        upper: [ 10,  10,  80,  80,  80,  80,  80,  80,  80,  80,  80,  80,  80,  80]
+      input:
+        lower: [-10, -10, -100, -100, -100, -5, -5, -5, -5, -100, -100, -100, -100, -100]
+        upper: [ 10,  10,  100,  100,  100,  5,  5,  5,  5,  100,  100,  100,  100,  100]
+      state:
+        q:
+          # NOTE: (x, y) pos are the size of the vicon room
+          # vars:   x,    y, theta,  cam1,  cam2, lift,   l3,   l2,   l1,   l0, wrist_Y, wrist_P, wrist_R, grip_L, grip_R
+          lower: [-4.2, -1.7, -2.pi, -3.9, -1.53,  0.3, -0.0, -0.0, -0.0, -0.0,   -1.75,   -1.57,   -3.14,   -0.5,   -0.5] # original
+          upper: [ 3.8,  2.2,  2.pi,  1.5,  0.79,  1.1,  0.1,  0.1,  0.1,  0.1,     4.0,    0.56,    3.14,    0.5,    0.5] # original
+        v:
+          lower: [-0.29, -0.59, -1.0, -1.0, -1.0, -0.5, -0.5,  -0.5, -0.5, -1.0, -1.0, -1.0, -0.0, -0.0]
+          upper: [ 0.29,  0.59,  1.0,  1.0, 0.95,  0.5,  0.5,   0.5,  0.5,  1.0,  1.0,  1.0,  0.0,  0.0]
+      
+      omni_base:
+        input_rate:
+          lower: [-10, -10, -10, -80, -80, -80, -80, -80, -80, -80, -80, -80, -80, -80, -80]
+          upper: [ 10,  10,  10,  80,  80,  80,  80,  80,  80,  80,  80,  80,  80,  80,  80]
+        input:
+          lower: [-100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100]
+          upper: [ 100,  100,  100,  100,  100,  100,  100,  100,  100,  100,  100,  100,  100,  100,  100]
+        state:
+          q:
+            # NOTE: (x, y) pos are the size of the vicon room
+            # vars:   x,    y, theta,  cam1,  cam2, lift,   l3,   l2,   l1,   l0, wrist_Y, wrist_P, wrist_R, grip_L, grip_R
+            lower: [-4.2, -1.7, -2.pi, -3.9, -1.53,  0.3, -0.0, -0.0, -0.0, -0.0,   -1.75,   -1.57,   -3.14,   -0.5,   -0.5] # original
+            upper: [ 3.8,  2.2,  2.pi,  1.5,  0.79,  1.1,  0.1,  0.1,  0.1,  0.1,     4.0,    0.56,    3.14,    0.5,    0.5]
+          v:
+            lower: [-1.0, -1.0, -1.5, -1.0, -1.0, -1.0, -0.5, -0.5,  -0.5, -0.5, -1.0, -1.0, -1.0, -0.0, -0.0]
+            upper: [ 1.0, -1.0,  1.5,  1.0,  1.0, 0.95,  0.5,  0.5,   0.5,  0.5,  1.0,  1.0,  1.0,  0.0,  0.0]
+    
+    link_names:
+    - "base_link"
+    - "link_head_pan"
+    - "link_head_tilt"
+    - "link_lift"
+    - "link_arm_l4"
+    - "link_arm_l3"
+    - "link_arm_l2"
+    - "link_arm_l1"
+    - "link_arm_l0"
+    - "link_wrist_yaw"
+    - "link_wrist_pitch"
+    - "link_wrist_roll"
+    - "link_grasp_center"
+    - "link_gripper_finger_left"
+    - "link_gripper_finger_right"
+    tool_link_name: "link_grasp_center"
+    base_link_name: "base_link"
+
+    joint_names: # order matters
+      - "joint_head_pan"
+      - "joint_head_tilt"
+      - "joint_lift"
+      - "joint_arm_l3"
+      - "joint_arm_l2"
+      - "joint_arm_l1"
+      - "joint_arm_l0"
+      - "joint_wrist_yaw"
+      - "joint_wrist_pitch"
+      - "joint_wrist_roll"
+      - "joint_gripper_finger_left"
+      - "joint_gripper_finger_right"
+
+
+    use_collision: False
+
+    collision_link_names:
+      base:
+        - "base_collision_link"
+      arm:
+        - "arm_collision_link"
+        - "arm_collision_sphere_link1"
+
+    urdf:
+      package: "sm2ith_assets"
+      path: "stretch/stretch.xacro"
+      ctrl_path: "stretch/stretch_ctrl.xacro"

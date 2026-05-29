@@ -1,0 +1,29 @@
+simulation:
+  project_folder_path: "" # modified by the script
+  duration: 50   # seconds
+  timestep: 0.03 # seconds
+  gravity: [0, 0, 0]
+  velocity_gain: 1.5 # default 1
+
+  pybullet_connection: "DIRECT"  # "Direct" or "GUI"
+
+  agents:
+    spawn: True # changed to False if sicnav isn't enabled
+    items:
+    - name: agent_1
+      type: dummyDynamicAgent
+      xyz: [2.0, -0.8]
+      vel: [-0.1, 0.0]
+      goal: [-2.0, -0.8]
+      # radius around the agent for orca simulation
+      radius: 0.25
+
+    urdf:
+      package: "sm2ith_assets"
+      path: "scenes/urdf/dummy_dynamic_obstacle.urdf"
+
+  static_obstacles:
+    enabled: False
+
+  dynamic_obstacles:
+    enabled: False
